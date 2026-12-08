@@ -1,0 +1,847 @@
+/* ───────── reset (replaces Tailwind preflight) ───────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+:root {
+  font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: transparent; /* the window is transparent: never paint these */
+  overflow: hidden;
+}
+body {
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+h3,
+p {
+  margin: 0;
+}
+
+/* ───────── themes ───────── */
+.card {
+  --accent: #facc15;
+}
+.card.dark {
+  --bg: rgba(18, 18, 22, 0.92);
+  --ring: rgba(250, 204, 21, 0.26);
+  --glow: rgba(250, 204, 21, 0.18);
+  --fg: #f4f4f5;
+  --fg2: #9a9aa3;
+  --fg3: #6b6b74;
+  --divider: rgba(255, 255, 255, 0.07);
+  --key: #26262b;
+  --key-hover: #303037;
+  --key-ring: #34343a;
+  --key-fg: #d4d4d8;
+  --track: #3a3a41;
+  --tab-on: rgba(250, 204, 21, 0.14);
+  --accent-ink: #facc15;
+  color-scheme: dark;
+}
+.card.light {
+  --bg: rgba(250, 250, 249, 0.94);
+  --ring: rgba(250, 204, 21, 0.5);
+  --glow: rgba(250, 204, 21, 0.22);
+  --fg: #1c1c1e;
+  --fg2: #6b7280;
+  --fg3: #9ca3af;
+  --divider: rgba(0, 0, 0, 0.07);
+  --key: #efeff0;
+  --key-hover: #e6e6e9;
+  --key-ring: #e3e3e6;
+  --key-fg: #2a2a2e;
+  --track: #d9d9e0;
+  --tab-on: rgba(250, 204, 21, 0.22);
+  --accent-ink: #d9a800;
+  color-scheme: light;
+}
+
+/* ───────── shell: card inset by the glow gutter (keep in sync with GUTTER in App.tsx) ───────── */
+.card {
+  position: fixed;
+  inset: 6px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 1px var(--ring), 0 0 5px var(--glow);
+  transform-origin: top center;
+  transition:
+    inset 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.stage {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  transform-origin: top center;
+  animation: pop-in 0.26s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+.card.is-sucking .stage {
+  animation: suck-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.84) translateY(-6px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes suck-out {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.76) translateY(-8px);
+  }
+}
+
+/* ───────── compact pill + nav ───────── */
+.pill {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.pill .ico {
+  color: var(--fg);
+}
+.pill i {
+  width: 1px;
+  height: 14px;
+  background: var(--divider);
+}
+.ico {
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--fg2);
+  transition: color 0.15s, background-color 0.15s;
+}
+.ico:hover {
+  color: var(--fg);
+}
+.ico.on {
+  background: var(--tab-on);
+  color: var(--accent-ink);
+}
+.nav {
+  flex: none;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--divider);
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+}
+.body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 16px;
+}
+
+/* ───────── dormant top-edge 3-dot notch ───────── */
+.card.is-notch {
+  inset: 0 6px 4px 6px;
+  border-radius: 0 0 11px 11px;
+  align-items: center;
+  /* Hilangkan garis kuning di sisi paling atas agar menyatu dengan bibir monitor */
+  box-shadow:
+    inset 1px 0 0 var(--ring),
+    inset -1px 0 0 var(--ring),
+    inset 0 -1px 0 var(--ring),
+    0 2px 6px var(--glow);
+  cursor: pointer;
+}
+.card.is-notch .stage {
+  height: 100% !important;
+}
+.notch {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 1px;
+}
+.notch .dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg3);
+  transition: background-color 0.2s, transform 0.2s;
+}
+.notch .dot.live {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent);
+}
+.card.is-notch:hover .dot {
+  background: var(--fg);
+  transform: scale(1.2);
+}
+
+/* ───────── music ───────── */
+.art {
+  position: relative;
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 13px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #ea7a0c 100%);
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.25);
+}
+.art svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.art img.ready {
+  opacity: 1;
+}
+.info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.title,
+.artist {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title {
+  min-width: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.artist {
+  font-size: 10px;
+  color: var(--fg2);
+  min-height: 13px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+.t-l,
+.t-r {
+  min-width: 24px;
+}
+.t-r {
+  text-align: right;
+}
+.track {
+  position: relative;
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
+}
+.controls {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.controls button:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.skip {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--fg2);
+}
+.skip:hover {
+  color: var(--fg);
+}
+.play {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #171400;
+  box-shadow: 0 2px 8px rgba(250, 204, 21, 0.3);
+}
+
+/* ───────── calculator ───────── */
+.body.calc {
+  padding: 6px 16px;
+  gap: 16px;
+}
+.readout {
+  flex: none;
+  align-self: stretch;
+  width: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 16px;
+  border-right: 1px solid var(--divider);
+}
+/* fixed-height lines + bottom-aligned stack: the expression can never be pushed out of the top */
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 2px;
+}
+.expr {
+  flex: none;
+  max-width: 100%;
+  height: 14px;
+  line-height: 14px;
+  font-size: 9px;
+  letter-spacing: 0.02em;
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.result {
+  flex: none;
+  max-width: 100%;
+  height: 34px;
+  line-height: 34px;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.result.md {
+  font-size: 22px;
+}
+.result.sm {
+  font-size: 15px;
+}
+.fnrow {
+  flex: none;
+  display: flex;
+  gap: 5px;
+}
+.fnrow .key {
+  flex: 1;
+  height: 24px;
+}
+.pad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 24px;
+  gap: 5px;
+}
+.key {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--key);
+  box-shadow: inset 0 0 0 1px var(--key-ring);
+  color: var(--key-fg);
+  font-size: 11px;
+  font-weight: 600;
+  transition: background-color 0.1s, transform 0.1s;
+}
+.key:hover {
+  background: var(--key-hover);
+}
+.key:active {
+  transform: scale(0.96);
+}
+.key.op,
+.key.clear {
+  color: var(--accent-ink);
+}
+.key.fn {
+  background: var(--key-hover);
+}
+.key.eq {
+  background: var(--accent);
+  box-shadow: none;
+  color: #171400;
+}
+
+/* ───────── timer ───────── */
+.ring {
+  position: relative;
+  flex: none;
+  width: 74px;
+  height: 74px;
+}
+.ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.ring .base {
+  stroke: var(--track);
+}
+.ring .prog {
+  stroke: var(--accent);
+  transition: stroke-dashoffset 1s linear;
+}
+.ring-time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+}
+.ring-time strong {
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.15s;
+}
+.ring-time strong.long {
+  font-size: 13px;
+}
+.ring-time span {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-ink);
+}
+.ring-time:not(:disabled):hover strong,
+.ring-time.on strong {
+  color: var(--accent-ink);
+}
+.tcopy {
+  flex: 1;
+  min-width: 0;
+}
+.session {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--accent-ink);
+}
+.tcopy h3 {
+  margin: 3px 0;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.tcopy p {
+  font-size: 9px;
+  color: var(--fg3);
+}
+.tactions {
+  flex: none;
+  width: 86px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tbtn {
+  height: 26px;
+  border-radius: 13px;
+  background: var(--key);
+  box-shadow: inset 0 0 0 1px var(--key-ring);
+  color: var(--key-fg);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+.tbtn.start {
+  background: var(--accent);
+  box-shadow: none;
+  color: #171400;
+}
+
+/* duration picker */
+.picker {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.presets,
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip {
+  height: 26px;
+  border-radius: 13px;
+  background: var(--key);
+  box-shadow: inset 0 0 0 1px var(--key-ring);
+  color: var(--key-fg);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: background-color 0.12s;
+}
+.chip:hover {
+  background: var(--key-hover);
+}
+.chip.on {
+  background: var(--accent);
+  box-shadow: none;
+  color: #171400;
+}
+.chip:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.presets .chip {
+  flex: 1;
+}
+.stepper .chip {
+  width: 46px;
+}
+.mins {
+  flex: 1;
+  text-align: center;
+  font-size: 9px;
+  color: var(--fg2);
+}
+.mins strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────── multi-session swipe & per-app volume slider ───────── */
+.music-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 14px;
+  touch-action: pan-y;
+}
+.vol-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.vol-btn {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  color: var(--fg2);
+  border-radius: 5px;
+  flex: none;
+}
+.vol-btn:hover {
+  color: var(--accent-ink);
+}
+.vol-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+  outline: none;
+  cursor: pointer;
+}
+.vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(250, 204, 21, 0.5);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.vol-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.25);
+}
+.vol-pct {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--fg2);
+  min-width: 24px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.session-dots {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  z-index: 10;
+}
+.music-wrap.has-sessions {
+  padding-bottom: 18px;
+}
+.s-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--track);
+  transition: width 0.2s, background-color 0.2s;
+}
+.s-dot.on {
+  width: 14px;
+  background: var(--accent);
+}
+
+/* ───────── synced lyrics view ───────── */
+.lyrics-toggle {
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--fg2);
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+}
+.lyrics-toggle:hover,
+.lyrics-toggle.on {
+  color: var(--accent-ink);
+  border-color: rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.12);
+}
+.lyrics-box {
+  margin-top: 4px;
+  height: 76px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 4px 2px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.lyrics-box::-webkit-scrollbar {
+  display: none;
+}
+.lyric-line {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--fg3);
+  transition: color 0.2s, transform 0.2s;
+  transform-origin: left center;
+}
+.lyric-line.active {
+  color: var(--accent-ink);
+  font-weight: 700;
+  transform: scale(1.03);
+}
+.lyric-empty {
+  font-size: 10px;
+  color: var(--fg2);
+  margin: auto 0;
+}
+.lyric-empty.no-lyrics {
+  align-self: flex-start;
+  margin: 3px 0 0;
+}
+.body.lyrics-mode {
+  align-items: stretch;
+}
+.body.lyrics-mode > .art,
+.body.lyrics-mode > .controls {
+  align-self: center;
+}
+.body.lyrics-mode .info {
+  min-height: 0;
+}
+.body.lyrics-mode .lyrics-box {
+  flex: none;
+  height: 100px;
+  min-height: 0;
+  max-height: 100px;
+  margin-top: auto;
+}
+
+/* ───────── quick notes (ephemeral in-memory) ───────── */
+.body.notes {
+  padding: 8px 14px;
+  align-items: stretch;
+}
+.note-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--key);
+  box-shadow: inset 0 0 0 1px var(--key-ring);
+  padding: 7px 10px;
+}
+.note-editor {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  font-family: "Inter", "Segoe UI Variable Display", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fg);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+  word-break: break-word;
+  scrollbar-width: none;
+}
+.note-editor::-webkit-scrollbar {
+  display: none;
+}
+.note-editor:empty::before {
+  content: attr(data-placeholder);
+  color: var(--fg3);
+  pointer-events: none;
+}
+.note-editor b,
+.note-editor strong {
+  font-weight: 700;
+}
+.note-hint {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 3px;
+  border-top: 1px solid var(--divider);
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--fg3);
+}
+.note-clear {
+  color: var(--fg2);
+  font-weight: 700;
+}
+.note-clear:hover {
+  color: var(--accent-ink);
+}
+
+/* ───────── quote block & quick note action buttons ───────── */
+.note-editor blockquote {
+  margin: 4px 0;
+  padding: 2px 0 2px 9px;
+  border-left: 2.5px solid var(--accent);
+  color: var(--fg2);
+  font-style: italic;
+}
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.note-act {
+  color: var(--fg2);
+  font-weight: 700;
+  transition: color 0.15s;
+}
+.note-act:hover {
+  color: var(--accent-ink);
+}
