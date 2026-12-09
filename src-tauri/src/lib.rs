@@ -170,6 +170,15 @@ mod media {
         }
     }
 
+    #[cfg_attr(mobile, tauri::mobile_entry_point)]
+    pub fn run() {
+        tauri::Builder::default()
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_process::init())
+            .run(tauri::generate_context!())
+            .expect("error while running tauri application");
+    }
+
     pub fn get_volume_for(aumid: &str) -> f32 {
         let mut found = 1.0_f32;
         with_audio_sessions(|exe, vol| {

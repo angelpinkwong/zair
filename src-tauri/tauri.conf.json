@@ -35,6 +35,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": "all",
     "icon": [
       "icons/32x32.png",
@@ -43,5 +44,16 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDA5QjRERUYxMDI4Q0ZDMjkKUldRcC9Jd0M4ZDYwQ2Z4WTh1R294Zlo4UlFBVXRXQjY2QkcvMm4zQmhLTi84QjBnaFR3OWk0b1IK",
+      "endpoints": [
+        "https://github.com/angelpinkwong/zair/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }
